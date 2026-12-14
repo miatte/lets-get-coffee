@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Let's get coffee?</title>
+<meta name="claude:search" content="A playful one-screen invitation asking a friend to get coffee, with big Yes and No buttons. A steaming coffee cup illustration sits above the question; the Yes button grows each time No is pressed, and each answer shows a friendly reply. Like an RSVP card or a cute ask-out page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shrikhand&family=DM+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4dcc0,#2a1810);--ink:light-dark(#3a2014,#f6e4cf);--cup:light-dark(#fffaf3,#f6e4cf);--coffee:#6b3a1f;--accent:#e2456e;--soft:light-dark(#e8c39c,#4a2a1b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip;display:grid;place-items:center;padding:24px 16px}
+main{width:100%;max-width:560px;text-align:center;display:grid;gap:18px;justify-items:center}
+svg{width:min(70vw,300px);height:auto}
+h1{font:400 clamp(34px,8vw,52px)/1.05 Shrikhand,Georgia,serif;margin:0;color:var(--ink)}
+p{margin:0;font-size:18px;max-width:34ch}
+.row{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;align-items:center;min-height:120px}
+button{font:700 18px "DM Sans",system-ui,sans-serif;border:0;border-radius:999px;cursor:pointer;min-height:48px;padding:12px 30px;transition:transform .2s,font-size .25s,padding .25s}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+#yes{background:var(--accent);color:#fff;box-shadow:0 6px 0 #a82a4d}
+#yes:active{transform:translateY(3px);box-shadow:0 3px 0 #a82a4d}
+#no{background:var(--soft);color:var(--ink)}
+.steam path{animation:rise 3s ease-in-out infinite;opacity:.0}
+.steam path:nth-child(2){animation-delay:1s}.steam path:nth-child(3){animation-delay:2s}
+@keyframes rise{0%{opacity:0;transform:translateY(10px)}40%{opacity:.7}100%{opacity:0;transform:translateY(-14px)}}
+.pop{animation:pop .5s ease}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+#hearts span{position:fixed;bottom:-30px;font-size:26px;color:var(--accent);animation:fly 3s linear forwards;pointer-events:none}
+@keyframes fly{to{transform:translateY(-110vh) rotate(30deg);opacity:0}}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.steam path{opacity:.6}}
+</style>
+</head>
+<body>
+<main>
+  <svg viewBox="0 0 220 200" aria-hidden="true">
+    <g class="steam" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round">
+      <path d="M80 50c-10-12 10-18 0-32"/><path d="M110 46c-10-12 10-18 0-32"/><path d="M140 50c-10-12 10-18 0-32"/>
+    </g>
+    <ellipse cx="110" cy="186" rx="90" ry="10" fill="var(--soft)"/>
+    <path d="M168 92h12a24 24 0 0 1 0 48h-16" fill="none" stroke="var(--cup)" stroke-width="12"/>
+    <path d="M40 72h140l-10 86a28 28 0 0 1-28 24H78a28 28 0 0 1-28-24z" fill="var(--cup)"/>
+    <ellipse cx="110" cy="74" rx="70" ry="12" fill="var(--coffee)"/>
+    <path d="M110 84c-8-8-20 0-12 8l12 10 12-10c8-8-4-16-12-8z" fill="#f3d6b4" transform="translate(0 -14) scale(1)"/>
+    <path d="M98 128c4 6 20 6 24 0" stroke="var(--coffee)" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <circle cx="90" cy="114" r="5" fill="var(--coffee)"/><circle cx="130" cy="114" r="5" fill="var(--coffee)"/>
+    <circle cx="78" cy="126" r="6" fill="var(--accent)" opacity=".35"/><circle cx="142" cy="126" r="6" fill="var(--accent)" opacity=".35"/>
+  </svg>
+
+  <section id="ask">
+    <h1>Let's get coffee?</h1>
+    <p style="margin:12px auto 0">You, me, something warm and a good catch-up. What do you say?</p>
+    <div class="row">
+      <button id="yes" type="button">Yes!</button>
+      <button id="no" type="button">No</button>
+    </div>
+    <p id="tease" aria-live="polite" style="margin:auto;min-height:1.6em;font-weight:600"></p>
+  </section>
+
+  <section id="yay" hidden class="pop">
+    <h1>Yay, it's a date!</h1>
+    <p style="margin:12px auto 0">Coffee's on. Send me a quick text with a day and place that works for you.</p>
+  </section>
+
+  <section id="nah" hidden class="pop">
+    <h1>Rain check, then</h1>
+    <p style="margin:12px auto 0">No worries at all. The offer stays warm whenever you're up for it.</p>
+    <div class="row" style="min-height:0;margin-top:16px"><button id="again" type="button" style="background:var(--soft);color:var(--ink)">Actually, wait…</button></div>
+  </section>
+  <div id="hearts" aria-hidden="true"></div>
+</main>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const lines = ["Are you sure?", "The croissants will be sad…", "I'll even buy the pastries.", "Last chance, I'm making puppy eyes."];
+  let n = 0;
+  const show = id => { for (const s of ['ask','yay','nah']) $(s).hidden = s !== id; };
+  $('yes').addEventListener('click', () => {
+    show('yay');
+    const h = $('hearts');
+    for (let i = 0; i < 18; i++) {
+      const s = document.createElement('span');
+      s.textContent = '♥';
+      s.style.left = Math.random() * 100 + 'vw';
+      s.style.animationDelay = Math.random() * 1.2 + 's';
+      s.style.fontSize = 18 + Math.random() * 22 + 'px';
+      h.appendChild(s);
+      setTimeout(() => s.remove(), 4500);
+    }
+  });
+  $('no').addEventListener('click', () => {
+    if (n >= lines.length) { show('nah'); return; }
+    $('tease').textContent = lines[n++];
+    $('yes').style.fontSize = 18 + n * 6 + 'px';
+    $('yes').style.padding = (12 + n * 4) + 'px ' + (30 + n * 10) + 'px';
+    $('no').style.fontSize = Math.max(14, 18 - n * 1.5) + 'px';
+  });
+  $('again').addEventListener('click', () => { n = 0; $('tease').textContent = ''; $('yes').style.cssText = ''; $('no').style.cssText = ''; show('ask'); });
+}
+</script>
+</body>
+</html>
