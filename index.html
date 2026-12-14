@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Let's get coffee?</title>
-<meta name="claude:search" content="A playful one-screen invitation asking a friend to get coffee, with big Yes and No buttons. A steaming coffee cup illustration sits above the question; the Yes button grows each time No is pressed, and each answer shows a friendly reply. Like an RSVP card or a cute ask-out page.">
+<meta name="claude:search" content="A playful one-screen invitation asking a friend to get coffee, with big Yes and No buttons. A steaming coffee cup illustration sits above the question; the No button jumps away whenever someone tries to press it, so only Yes can be chosen. Like an RSVP card or a cute ask-out page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Shrikhand&family=DM+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -22,7 +22,8 @@ button{font:700 18px "DM Sans",system-ui,sans-serif;border:0;border-radius:999px
 button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 #yes{background:var(--accent);color:#fff;box-shadow:0 6px 0 #a82a4d}
 #yes:active{transform:translateY(3px);box-shadow:0 3px 0 #a82a4d}
-#no{background:var(--soft);color:var(--ink)}
+#no{background:var(--soft);color:var(--ink);touch-action:none}
+#no.run{position:fixed;z-index:5;transition:left .25s ease,top .25s ease}
 .steam path{animation:rise 3s ease-in-out infinite;opacity:.0}
 .steam path:nth-child(2){animation-delay:1s}.steam path:nth-child(3){animation-delay:2s}
 @keyframes rise{0%{opacity:0;transform:translateY(10px)}40%{opacity:.7}100%{opacity:0;transform:translateY(-14px)}}
@@ -65,21 +66,16 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
     <p style="margin:12px auto 0">Coffee's on. Send me a quick text with a day and place that works for you.</p>
   </section>
 
-  <section id="nah" hidden class="pop">
-    <h1>Rain check, then</h1>
-    <p style="margin:12px auto 0">No worries at all. The offer stays warm whenever you're up for it.</p>
-    <div class="row" style="min-height:0;margin-top:16px"><button id="again" type="button" style="background:var(--soft);color:var(--ink)">Actually, wait…</button></div>
-  </section>
   <div id="hearts" aria-hidden="true"></div>
 </main>
 <script>
 {
   const $ = id => document.getElementById(id);
-  const lines = ["Are you sure?", "The croissants will be sad…", "I'll even buy the pastries.", "Last chance, I'm making puppy eyes."];
+  const lines = ["Nope, try again.", "Too slow!", "Are you sure?", "The croissants will be sad…", "That button is shy.", "Just press Yes ♥"];
   let n = 0;
-  const show = id => { for (const s of ['ask','yay','nah']) $(s).hidden = s !== id; };
-  $('yes').addEventListener('click', () => {
-    show('yay');
+  const yes = $('yes'), no = $('no');
+  yes.addEventListener('click', () => {
+    $('ask').hidden = true; $('yay').hidden = false; no.hidden = true;
     const h = $('hearts');
     for (let i = 0; i < 18; i++) {
       const s = document.createElement('span');
@@ -91,14 +87,23 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
       setTimeout(() => s.remove(), 4500);
     }
   });
-  $('no').addEventListener('click', () => {
-    if (n >= lines.length) { show('nah'); return; }
-    $('tease').textContent = lines[n++];
-    $('yes').style.fontSize = 18 + n * 6 + 'px';
-    $('yes').style.padding = (12 + n * 4) + 'px ' + (30 + n * 10) + 'px';
-    $('no').style.fontSize = Math.max(14, 18 - n * 1.5) + 'px';
-  });
-  $('again').addEventListener('click', () => { n = 0; $('tease').textContent = ''; $('yes').style.cssText = ''; $('no').style.cssText = ''; show('ask'); });
+  const dodge = e => {
+    if (e) e.preventDefault();
+    const r = no.getBoundingClientRect(), y = yes.getBoundingClientRect();
+    if (!no.classList.contains('run')) { no.style.left = r.left + 'px'; no.style.top = r.top + 'px'; no.classList.add('run'); no.offsetWidth; }
+    const W = innerWidth - r.width - 16, H = innerHeight - r.height - 16;
+    let x, t, tries = 0;
+    do {
+      x = 16 + Math.random() * Math.max(0, W - 16);
+      t = 16 + Math.random() * Math.max(0, H - 16);
+      tries++;
+    } while (tries < 40 && ((Math.abs(x - r.left) < 120 && Math.abs(t - r.top) < 80) || (x < y.right + 10 && x + r.width > y.left - 10 && t < y.bottom + 10 && t + r.height > y.top - 10)));
+    no.style.left = x + 'px'; no.style.top = t + 'px';
+    $('tease').textContent = lines[n++ % lines.length];
+  };
+  for (const ev of ['pointerenter', 'pointerdown', 'touchstart', 'click']) no.addEventListener(ev, dodge, {passive: false});
+  no.addEventListener('focus', () => { dodge(); no.blur(); });
+  addEventListener('resize', () => { if (no.classList.contains('run')) dodge(); });
 }
 </script>
 </body>
